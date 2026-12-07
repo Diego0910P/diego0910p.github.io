@@ -91,6 +91,13 @@ svg.i{width:20px;height:20px;flex:none}
 .ph:hover img{transform:scale(1.04)}
 .ph span{position:absolute;left:12px;bottom:12px;background:rgba(31,27,36,.75);color:var(--cream);font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px}
 
+/* revelacion */
+.ev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ev .ph{aspect-ratio:9/16}
+.ev .ph.big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.ev .ph.big img{position:absolute;inset:0}
+.evfoot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:22px}
+.evfoot p{margin:0;opacity:.8;font-size:15px;max-width:60ch}
 /* videos */
 .vids{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
 .vcard{border-radius:16px;overflow:hidden;background:#000;position:relative}
@@ -179,7 +186,7 @@ footer{padding:28px 0 96px;font-size:14px;opacity:.6;display:flex;justify-conten
   .wa{display:inline-flex}
 }
 @media(max-width:600px){
-  .gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ph{border-radius:10px}.ph span{display:none}.ph:first-child{grid-column:span 2;aspect-ratio:4/5}.ph.w{aspect-ratio:16/9}
+  .gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ph{border-radius:10px}.ph span{display:none}.ph:first-child{grid-column:span 2;aspect-ratio:4/5}.ph.w{aspect-ratio:16/9}.ev{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ev .ph.big{grid-row:auto;aspect-ratio:4/5}
   .quick{gap:8px}.q{padding:14px;flex-direction:column;align-items:flex-start;gap:10px}
   .meta{display:none}
   .top .btn{display:none}
@@ -193,7 +200,7 @@ footer{padding:28px 0 96px;font-size:14px;opacity:.6;display:flex;justify-conten
   <div class="wrap nav">
     <a class="logo" href="#inicio">Instant <span>Studio</span></a>
     <nav class="links" aria-label="Secciones">
-      <a href="#trabajos">Trabajos</a><a href="#videos">Videos</a><a href="#precios">Precios</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a>
+      <a href="#trabajos">Trabajos</a><a href="#eventos">Eventos</a><a href="#videos">Videos</a><a href="#precios">Precios</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a>
     </nav>
     <a class="btn gold" href="https://wa.me/50671298772" target="_blank" rel="noopener">Cotizar</a>
   </div>
@@ -232,6 +239,14 @@ footer{padding:28px 0 96px;font-size:14px;opacity:.6;display:flex;justify-conten
     <div class="wrap">
       <div class="head rv"><div><p class="kicker">Trabajos</p><h2>Algunas sesiones recientes</h2></div><p class="lead">Estudio con fondo blanco, exteriores, marcas de ropa y producto. Toque una foto para verla grande.</p></div>
       <div class="gal" id="gal"></div>
+    </div>
+  </section>
+
+  <section class="band" id="eventos" style="padding-top:0">
+    <div class="wrap">
+      <div class="head rv"><div><p class="kicker">Eventos</p><h2>Revelación de género</h2></div><p class="lead">La espera, el humo de color y los abrazos. Una persona en fotos y otra en video, para no perder ningún momento.</p></div>
+      <div class="ev" id="ev"></div>
+      <div class="evfoot rv"><p>El reel de este evento está en nuestro Instagram, <a href="https://www.instagram.com/instant_studio09/" target="_blank" rel="noopener" style="color:var(--gold);font-weight:700">@instant_studio09</a>.</p><a class="btn gold" href="#precios" data-tab="eventos">Ver paquetes de eventos</a></div>
     </div>
   </section>
 
@@ -357,7 +372,11 @@ const waLink=(cat,it)=>WA+encodeURIComponent(`Hola Instant Studio, me interesa e
 
 /* galeria */
 const gal=document.getElementById('gal');
-gal.innerHTML=PHOTOS.map(([f,a,w],i)=>`<button class="ph${w?' w':''} rv" type="button" data-i="${i}"><img src="media/${f}.jpg" alt="${esc(a)}" loading="lazy"><span>${esc(a)}</span></button>`).join('');
+const EV=[['revelacion-1','Revelación · El momento'],['revelacion-2','Revelación · La mamá'],['revelacion-3','Revelación · Antes de saber'],['revelacion-5','Revelación · El abrazo'],['revelacion-4','Revelación · La mamá']];
+const ALL=PHOTOS.concat(EV);
+const tile=(f,a,cls,i)=>`<button class="ph${cls} rv" type="button" data-i="${i}"><img src="media/${f}.jpg" alt="${esc(a)}" loading="lazy"><span>${esc(a)}</span></button>`;
+gal.innerHTML=PHOTOS.map(([f,a,w],i)=>tile(f,a,w?' w':'',i)).join('');
+document.getElementById('ev').innerHTML=EV.map(([f,a],j)=>tile(f,a,j===0?' big':'',PHOTOS.length+j)).join('');
 
 /* precios */
 const tabs=document.getElementById('tabs'),panels=document.getElementById('panels');
@@ -400,9 +419,9 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){hv.pause()}
 
 /* lightbox */
 const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg');let cur=0;
-const show=i=>{cur=(i+PHOTOS.length)%PHOTOS.length;lbImg.src=`media/${PHOTOS[cur][0]}.jpg`;lbImg.alt=PHOTOS[cur][1]};
-gal.addEventListener('click',e=>{const b=e.target.closest('.ph');if(!b)return;show(+b.dataset.i);lb.classList.add('open');lb.querySelector('.c').focus()});
-const close=()=>{lb.classList.remove('open');gal.querySelector(`[data-i="${cur}"]`)?.focus()};
+const show=i=>{cur=(i+ALL.length)%ALL.length;lbImg.src=`media/${ALL[cur][0]}.jpg`;lbImg.alt=ALL[cur][1]};
+document.addEventListener('click',e=>{const b=e.target.closest('.ph');if(!b)return;show(+b.dataset.i);lb.classList.add('open');lb.querySelector('.c').focus()});
+const close=()=>{lb.classList.remove('open');document.querySelector(`.ph[data-i="${cur}"]`)?.focus()};
 lb.querySelector('.c').addEventListener('click',close);
 lb.querySelector('.p').addEventListener('click',()=>show(cur-1));
 lb.querySelector('.n').addEventListener('click',()=>show(cur+1));
